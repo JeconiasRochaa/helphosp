@@ -8,6 +8,7 @@ import { CATEGORIAS_PADRAO, DEPARTAMENTO_INFO, FOTO_MAX_PORTAL, PRIORIDADE_POR_C
 import { criarChamadoPortal } from '@/lib/chamadosApi';
 import { mascaraTelefone } from '@/lib/format';
 import { notify } from '@/lib/notify';
+import { FaixaNatal } from '@/components/PortalNatal';
 
 const tituloDe = (t) => { const l = String(t).trim().split(/\n/)[0].replace(/\s+/g, ' '); return l.length > 80 ? l.slice(0, 77).trimEnd() + '…' : l; };
 const PRIO_TOM = { Baixa: 'blue', Média: 'amber', Alta: 'red', Crítica: 'red' };
@@ -56,6 +57,7 @@ export default function AbrirChamado() {
     <form onSubmit={enviar} noValidate>
       <Link to="/" className="row muted text-sm" style={{ textDecoration: 'none', marginBottom: 12 }}><ArrowLeft size={14} /> Voltar</Link>
       <Card title={`Chamado — ${info.titulo}`} actions={<Badge tone="blue">Será encaminhado para {dep === 'MANUTENCAO' ? 'MANUTENÇÃO' : dep}</Badge>}>
+        <FaixaNatal />
         <div className="stack" style={{ gap: 14 }}>
           <div className="form-row">
             <Field label="Seu nome" required error={erros.solicitante}><input className="input" autoComplete="name" value={f.solicitante} onChange={set('solicitante')} /></Field>

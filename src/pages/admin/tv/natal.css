@@ -1,0 +1,31 @@
+/* ===== Efeitos de Natal do Painel TV ===== (tudo com pointer-events:none: nunca atrapalha a leitura) */
+.tv>.natal-fx{position:fixed;pointer-events:none}
+.natal-fundo{inset:0;width:100%;height:100%;z-index:0;background:radial-gradient(ellipse at center,transparent 62%,rgba(170,205,255,.1) 100%)}
+.natal-frente{inset:0;width:100%;height:100%;z-index:3}
+.natal-pisca{left:0;top:0;z-index:3}
+
+/* aurora boreal: só `transform` anima (composição na GPU, sem repintar) */
+.tv>.natal-aurora{left:-6%;right:-6%;top:-4%;height:44vh;z-index:0;contain:layout paint}
+.natal-aurora i{position:absolute;display:block;will-change:transform;border-radius:50%}
+.natal-aurora i:nth-child(1){left:0;top:0;width:62%;height:100%;background:radial-gradient(ellipse at 50% 45%,rgba(45,212,191,.30),rgba(95,224,160,.10) 50%,transparent 70%);animation:natal-a1 26s ease-in-out infinite alternate}
+.natal-aurora i:nth-child(2){right:0;top:4%;width:56%;height:90%;background:radial-gradient(ellipse at 50% 50%,rgba(124,92,252,.28),transparent 68%);animation:natal-a2 34s ease-in-out infinite alternate}
+@keyframes natal-a1{from{transform:translate3d(-8%,0,0) scaleY(.88)}to{transform:translate3d(14%,6%,0) scaleY(1.12)}}
+@keyframes natal-a2{from{transform:translate3d(10%,2%,0) scaleY(1.1)}to{transform:translate3d(-12%,-4%,0) scaleY(.88)}}
+
+/* pisca-pisca: 3 padrões de brilho defasados */
+.np-l{animation-duration:2.4s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.np-l.p0{animation-name:np-a}.np-l.p1{animation-name:np-b}.np-l.p2{animation-name:np-c}
+@keyframes np-a{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes np-b{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes np-c{0%,40%{opacity:1}55%,75%{opacity:.3}90%,100%{opacity:1}}
+
+/* neve acumulada sobre os cartões */
+.tv--natal .tv-head{padding-top:30px}
+.tv--natal .tv-card{position:relative}
+.tv--natal .tv-card::before{content:'';position:absolute;left:20px;width:38%;top:-5px;height:8px;border-radius:9px 14px 5px 6px/10px 12px 4px 4px;background:linear-gradient(180deg,#fff,#d3e3fa);box-shadow:0 1px 7px rgba(190,220,255,.4);pointer-events:none}
+.tv--natal .tv-card::after{content:'';position:absolute;left:34%;top:-9px;width:22px;height:9px;border-radius:12px 14px 3px 3px;background:#fff;pointer-events:none}
+.tv--natal .tv-card:nth-child(3n)::before{left:auto;right:26px;width:30%}.tv--natal .tv-card:nth-child(3n)::after{left:auto;right:70px;width:18px}
+.tv--natal .tv-card:nth-child(3n+1)::before{left:44%;width:34%}.tv--natal .tv-card:nth-child(3n+1)::after{left:56%;width:26px;top:-8px}
+.tv--natal .tv-col{box-shadow:0 0 0 1px rgba(200,225,255,.05) inset,0 -1px 0 rgba(255,255,255,.18) inset}
+
+@media (prefers-reduced-motion:reduce){.natal-aurora i,.np-l{animation:none}}

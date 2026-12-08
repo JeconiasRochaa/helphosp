@@ -1,0 +1,40 @@
+/* ===== Natal no portal público ===== (tudo decorativo: pointer-events:none, nunca atrapalha o formulário) */
+.portal--natal .portal-hero { padding-top: 48px; }
+.pn-aurora { position: absolute; left: -6%; right: -6%; top: -30%; height: 130%; z-index: 0; pointer-events: none; contain: layout paint; opacity: .85; }
+.pn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.pn-renas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.portal-hero > .natal-pisca { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+
+/* bolas penduradas, balançando devagar (só transform → GPU) */
+.pn-enfeites { position: absolute; top: 0; left: 46%; z-index: 2; display: flex; align-items: flex-start; gap: 30px; pointer-events: none; }
+.pn-bola { display: block; transform-origin: 50% 0; will-change: transform; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); animation: pn-balanco 5.2s ease-in-out infinite alternate; }
+.pn-bola:nth-child(2) { animation-duration: 6.4s; animation-delay: -2.1s; }
+.pn-bola:nth-child(3) { animation-duration: 4.6s; animation-delay: -1s; }
+.pn-bola:nth-child(4) { animation-duration: 5.8s; animation-delay: -3.3s; }
+@keyframes pn-balanco { from { transform: rotate(-4.5deg); } to { transform: rotate(4.5deg); } }
+@media (max-width: 980px) { .pn-enfeites { display: none; } }
+
+/* selo "Boas festas" no hero da home */
+.pn-selo { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; padding: 5px 13px 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #ffe9b0;
+  background: linear-gradient(135deg, rgba(215, 38, 61, .28), rgba(240, 208, 120, .18)); border: 1px solid rgba(240, 208, 120, .38); backdrop-filter: blur(4px); }
+.pn-selo svg { color: #f0d078; }
+
+/* botão de ligar/desligar efeitos */
+.portal-nav .icon-btn.pn-toggle[aria-pressed="true"] { background: rgba(240, 208, 120, .22) !important; border-color: rgba(240, 208, 120, .55) !important; color: #ffe9b0 !important; }
+
+/* neve acumulada sobre os cartões do portal */
+.portal--natal .portal-main .card { position: relative; }
+.portal--natal .portal-main .card::before { content: ''; position: absolute; left: 22px; width: 34%; top: -5px; height: 8px; border-radius: 9px 14px 5px 6px / 10px 12px 4px 4px; background: linear-gradient(180deg, #fff, #d3e3fa); box-shadow: 0 1px 7px rgba(150, 190, 240, .35); pointer-events: none; }
+.portal--natal .portal-main .card::after { content: ''; position: absolute; left: 30%; top: -9px; width: 22px; height: 9px; border-radius: 12px 14px 3px 3px; background: #fff; pointer-events: none; }
+
+/* faixa de boas-festas dentro do formulário */
+.pn-faixa { display: flex; align-items: center; gap: 12px; margin: -2px 0 16px; padding: 10px 14px 10px 0; border-radius: 10px; overflow: hidden; font-size: 13px; line-height: 1.4;
+  background: linear-gradient(90deg, rgba(215, 38, 61, .09), rgba(240, 208, 120, .12)); border: 1px solid rgba(215, 38, 61, .18); color: var(--text); }
+.pn-faixa strong { display: block; font-size: 13.5px; }
+.pn-faixa span { color: var(--text-2); }
+.pn-bengala { align-self: stretch; flex: none; width: 7px; background: repeating-linear-gradient(135deg, #d7263d 0 6px, #fff 6px 12px); }
+.pn-azevinho { flex: none; }
+[data-theme="dark"] .pn-faixa { background: linear-gradient(90deg, rgba(215, 38, 61, .18), rgba(240, 208, 120, .12)); border-color: rgba(240, 208, 120, .25); }
+
+@media (prefers-reduced-motion: reduce) { .pn-bola { animation: none; } }

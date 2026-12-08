@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { collection, query, where } from 'firebase/firestore';
-import { AlertTriangle, CheckCircle2, Clock, MapPin, Maximize, Mic, Monitor, Volume2, Wrench, ShieldPlus, UserRound } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, MapPin, Maximize, Mic, Monitor, Snowflake, Volume2, Wrench, ShieldPlus, UserRound } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useCollection } from '@/hooks/useFirestore';
 import { useConfig } from '@/context/ConfigContext';
@@ -9,6 +9,7 @@ import Relogio from '@/components/Relogio';
 import { depVariantes, fmtDuracao, normalizarDepartamento, nomeDepartamento, toDate } from '@/lib/format';
 import { slaEstado, slaPrazo, slaRestanteMs } from '@/lib/sla';
 import { notify } from '@/lib/notify';
+import EfeitosNatal, { useNatal } from './tv/EfeitosNatal';
 import './tv/tv.css';
 
 const PESO = { 'Crítica': 0, 'Alta': 1, 'Média': 2, 'Baixa': 3 };
@@ -41,6 +42,7 @@ function Painel({ dep }) {
   const [agora, setAgora] = useState(new Date()); const [som, setSom] = useState(true); const [voz, setVoz] = useState(true);
   const { data, loading, error } = useCollection(() => query(collection(db, 'tv_chamados'), where('departamento', 'in', depVariantes(dep))), [dep]);
   const conhecidos = useRef(null); const ultimoAtraso = useRef(0);
+  const natal = useNatal();
 
   useEffect(() => { const t = setInterval(() => setAgora(new Date()), 30000); return () => clearInterval(t); }, []);
   const lista = useMemo(() => data.filter((c) => c.tipo !== 'gesthosp' && c.tipo !== 'toner'), [data]);
@@ -70,7 +72,8 @@ function Painel({ dep }) {
   const Ico = normalizarDepartamento(dep) === 'MANUTENCAO' ? Wrench : Monitor;
 
   return (
-    <div className="tv">
+    <div className={`tv${natal.ativo ? ' tv--natal' : ''}`}>
+      {natal.ativo && <EfeitosNatal camada="fundo" />}
       <header className="tv-head">
         <div className="tv-brand"><div className="tv-logo-ico"><ShieldPlus size={26} /></div><div><h1>Help<span>Hosp</span></h1><small><Ico size={11} /> {nomeDepartamento(dep)}</small></div></div>
         <div className="tv-kpis">
@@ -84,6 +87,7 @@ function Painel({ dep }) {
       <div className="tv-tools">
         <button type="button" aria-pressed={som} onClick={() => { setSom(!som); notify.liberarAudio(); }}><Volume2 size={14} /> Som</button>
         <button type="button" aria-pressed={voz} onClick={() => setVoz(!voz)}><Mic size={14} /> Voz</button>
+        <button type="button" aria-pressed={natal.ativo} onClick={natal.alternar}><Snowflake size={14} /> Natal</button>
         <button type="button" onClick={tela}><Maximize size={14} /> Tela cheia</button>
       </div>
       {nAtr > 0 && <div className="tv-alerta"><AlertTriangle size={22} /> {nAtr} chamado{nAtr > 1 ? 's' : ''} fora do prazo de atendimento</div>}
@@ -107,6 +111,7 @@ function Painel({ dep }) {
           </div>
         </section>
       </main>
+      {natal.ativo && <><EfeitosNatal camada="pisca" /><EfeitosNatal camada="frente" intensidade={nAtr > 0 ? .4 : 1} /></>}
       <footer className="tv-foot"><span><i className={error ? 'off' : 'on'} /> {error ? 'Conexão perdida — tentando reconectar' : 'Monitoramento em tempo real'}</span><span>Exibe apenas tipo de problema, setor e andamento — sem dados pessoais</span></footer>
     </div>
   );

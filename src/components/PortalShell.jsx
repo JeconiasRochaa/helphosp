@@ -1,13 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
-import { LogIn, Moon, ShieldPlus, Sun } from 'lucide-react';
+import { LogIn, Moon, ShieldPlus, Snowflake, Sun } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { notify } from '@/lib/notify';
 import { toDate } from '@/lib/format';
 import NotificationBell from '@/components/ui/NotificationBell';
+import { useNatal } from '@/pages/admin/tv/EfeitosNatal';
+import { CabecalhoNatal, NatalCtx, useNatalPortal } from '@/components/PortalNatal';
+
+const CHAVE_NATAL = 'helphosp:portal:natal';
 
 const Ctx = createContext({ chamados: [], loading: true, erro: null });
 export const useMeusChamados = () => useContext(Ctx);
@@ -56,11 +60,14 @@ export default function PortalShell() {
   const { tema, alternar } = useTheme();
   const { isStaff } = useAuth();
   const loc = useLocation();
+  const natal = useNatal(CHAVE_NATAL);
   useEffect(() => { notify.navegar = null; }, []);
   return (
     <MeusChamadosProvider>
-      <div className="portal">
+     <NatalCtx.Provider value={natal}>
+      <div className={`portal${natal.ativo ? ' portal--natal' : ''}`}>
         <div className="portal-hero" style={loc.pathname === '/' ? undefined : { paddingBottom: 70 }}>
+          {natal.ativo && <CabecalhoNatal />}
           <div className="portal-wrap">
             <div className="portal-nav">
               <Link to="/" className="row" style={{ color: '#fff', textDecoration: 'none', gap: 11 }}>
@@ -78,15 +85,18 @@ export default function PortalShell() {
         </div>
         <div className="portal-main"><Outlet /></div>
       </div>
+     </NatalCtx.Provider>
     </MeusChamadosProvider>
   );
 }
 
 function Hero() {
   const loc = useLocation();
+  const { ativo } = useNatalPortal();
   if (loc.pathname !== '/') return null;
   return (
     <div style={{ color: '#fff', padding: '40px 0 6px' }}>
+      {ativo && <span className="pn-selo"><Snowflake size={13} /> Feliz Natal e Boas Festas</span>}
       <h1 style={{ fontSize: 'clamp(26px,5vw,40px)', fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.15 }}>Como podemos ajudar hoje?</h1>
       <p style={{ opacity: .75, marginTop: 10, maxWidth: 520 }}>Abra um chamado para a equipe de TI ou Manutenção e acompanhe o andamento em tempo real.</p>
     </div>

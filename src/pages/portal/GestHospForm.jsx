@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Lock, Send } from 'lucide-react';
+import { Lock, Send } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button, Card, Field } from '@/components/ui';
 import { ESTADOS_BRASIL } from '@/lib/constants';
@@ -44,7 +44,6 @@ export default function GestHospForm() {
   const I = (k, label, props = {}, req) => <Field label={label} required={req} error={er[k]}><input className="input" value={f[k]} onChange={set(k, props.mask)} {...props.attrs} /></Field>;
   return (
     <form onSubmit={enviar} noValidate className="stack" style={{ gap: 14 }}>
-      <Link to="/" className="row muted text-sm" style={{ textDecoration: 'none' }}><ArrowLeft size={14} /> Voltar</Link>
       <div className="lgpd-box"><Lock size={15} />Seus dados pessoais são protegidos (LGPD): só a equipe de TI consegue visualizá-los.</div>
       <Card title="Dados pessoais"><div className="stack">
         {I('nome', 'Nome completo', {}, true)}

@@ -35,7 +35,7 @@ export default function IpsDispositivos() {
     try {
       notify.info('Gerando relatório…', { som: false });
       const { jsPDF } = await import('jspdf'); const pdf = new jsPDF('l', 'mm', 'a4'); let y = 18;
-      if (logos.hospital) { try { pdf.addImage(logos.hospital, 'PNG', 10, 6, 0, 12); } catch { /* logo inválida */ } }
+      if (logos.sistema) { try { pdf.addImage(logos.sistema, 'PNG', 10, 6, 0, 12); } catch { /* logo inválida */ } }
       pdf.setFontSize(16); pdf.text('HelpHosp — Relatório de rede', 148, y, { align: 'center' }); y += 7; pdf.setFontSize(9);
       pdf.text(`${new Date().toLocaleDateString('pt-BR')} · ${lista.length} dispositivo(s) · ${cont('Ativo')} ativos · ${conf.ipDup.length} conflito(s) de IP`, 148, y, { align: 'center' }); y += 8;
       const cols = [['Dispositivo', 10, 52], ['Tipo', 62, 28], ['IP', 90, 30], ['MAC', 120, 38], ['Setor', 158, 45], ['Local', 203, 50], ['Status', 253, 20]];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Camera, Inbox, Lock, MessageSquare, Monitor, Wrench, Hospital } from 'lucide-react';
+import { Camera, Inbox, Lock, MessageSquare, Monitor, Wrench, Hospital } from 'lucide-react';
 import { useMeusChamados } from '@/components/PortalShell';
 import { EmptyState, Spinner, StatusPill, Tabs, Button } from '@/components/ui';
 import { fmtData, fmtRelativo } from '@/lib/format';
@@ -14,7 +14,6 @@ export default function MeusChamados() {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <Link to="/" className="row muted text-sm" style={{ textDecoration: 'none' }}><ArrowLeft size={14} /> Voltar</Link>
       <div className="card">
         <div className="row-wrap" style={{ marginBottom: 12 }}>
           <div><h2 style={{ fontSize: 18 }}>Meus chamados</h2><p className="muted text-sm">Somente os chamados abertos neste aparelho.</p></div>

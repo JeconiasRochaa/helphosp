@@ -1,21 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowRightLeft, Monitor, Send, Wrench } from 'lucide-react';
 import { useConfig } from '@/context/ConfigContext';
 import { useAuth } from '@/context/AuthContext';
 import { Button, Card, Field, PhotoPicker, Badge } from '@/components/ui';
 import { CATEGORIAS_PADRAO, DEPARTAMENTO_INFO, FOTO_MAX_PORTAL, PRIORIDADE_POR_CATEGORIA } from '@/lib/constants';
 import { criarChamadoPortal } from '@/lib/chamadosApi';
-import { mascaraTelefone } from '@/lib/format';
+import { mascaraTelefone, normalizarDepartamento } from '@/lib/format';
 import { notify } from '@/lib/notify';
 import { FaixaNatal } from '@/components/PortalNatal';
 
 const tituloDe = (t) => { const l = String(t).trim().split(/\n/)[0].replace(/\s+/g, ' '); return l.length > 80 ? l.slice(0, 77).trimEnd() + '…' : l; };
+const PALAVRAS = {
+  MANUTENCAO: /lampada|lâmpada|tomada|disjuntor|energia|luz\b|ar.?condicionado|ar condicionado|vazamento|torneira|pia\b|descarga|vaso|goteira|infiltra|porta\b|fechadura|janela|piso|parede|pintura|cama\b|maca\b|ventilador|cadeira|armario|armário|encanamento|esgoto|entupid|forro|telhado|elevador|gerador|bebedouro|geladeira|quebrou a/i,
+  TI: /computador|notebook|impressora|internet|wi-?fi|rede\b|sistema\b|senha|e-?mail|monitor\b|mouse|teclado|telefone|ramal|toner|servidor|login|acesso ao|software|programa|tablet|tv box|cabo de rede|pc\b/i
+};
+const DEPS = [
+  { id: 'TI', nome: 'TI', Icone: Monitor, dica: 'Computador, internet, impressora, sistemas e senhas' },
+  { id: 'MANUTENCAO', nome: 'Manutenção', Icone: Wrench, dica: 'Elétrica, hidráulica, ar-condicionado, portas e predial' }
+];
 const PRIO_TOM = { Baixa: 'blue', Média: 'amber', Alta: 'red', Crítica: 'red' };
 
 export default function AbrirChamado() {
   const { dep: depParam } = useParams();
-  const dep = decodeURIComponent(depParam || '');
+  const dep = normalizarDepartamento(decodeURIComponent(depParam || ''));
   const { setores, departamentos } = useConfig();
   const { deviceUid } = useAuth();
   const nav = useNavigate();
@@ -28,6 +36,11 @@ export default function AbrirChamado() {
   const cats = CATEGORIAS_PADRAO[dep] || ['Problema geral', 'Solicitação', 'Dúvida', 'Outros'];
   const prioridade = useMemo(() => PRIORIDADE_POR_CATEGORIA[f.categoria] || 'Média', [f.categoria]);
   const info = DEPARTAMENTO_INFO[dep] || { titulo: dep };
+  const outro = dep === 'TI' ? 'MANUTENCAO' : 'TI';
+  const texto = `${f.categoria} ${f.descricao}`;
+  const sugerir = useMemo(() => dep && (dep === 'TI' || dep === 'MANUTENCAO') && PALAVRAS[outro].test(texto) && !PALAVRAS[dep].test(texto), [dep, outro, texto]);
+  const trocar = (d) => { if (d !== dep) nav(`/abrir/${d}`, { replace: true }); };
+  useEffect(() => { setF((s) => (s.categoria && !cats.includes(s.categoria) ? { ...s, categoria: '' } : s)); }, [dep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (departamentos.length && !departamentos.includes(dep)) return <Navigate to="/" replace />;
 
@@ -55,8 +68,21 @@ export default function AbrirChamado() {
 
   return (
     <form onSubmit={enviar} noValidate>
-      <Link to="/" className="row muted text-sm" style={{ textDecoration: 'none', marginBottom: 12 }}><ArrowLeft size={14} /> Voltar</Link>
-      <Card title={`Chamado — ${info.titulo}`} actions={<Badge tone="blue">Será encaminhado para {dep === 'MANUTENCAO' ? 'MANUTENÇÃO' : dep}</Badge>}>
+      <Card title="Abrir chamado" className="card-chamado">
+        <div className="dep-seg" role="radiogroup" aria-label="Para qual equipe é o chamado?">
+          {DEPS.filter((d) => !departamentos.length || departamentos.includes(d.id)).map(({ id, nome, Icone, dica }) => (
+            <button type="button" key={id} role="radio" aria-checked={dep === id} className={dep === id ? 'on' : ''} onClick={() => trocar(id)}>
+              <Icone size={22} /><b>{nome}</b><small>{dica}</small>
+            </button>
+          ))}
+        </div>
+        {sugerir && (
+          <div className="dep-aviso" role="alert">
+            <ArrowRightLeft size={18} />
+            <span>Pelo que você descreveu, parece um assunto de <b>{outro === 'MANUTENCAO' ? 'Manutenção' : 'TI'}</b>.</span>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => trocar(outro)}>Enviar para {outro === 'MANUTENCAO' ? 'Manutenção' : 'TI'}</button>
+          </div>
+        )}
         <FaixaNatal />
         <div className="stack" style={{ gap: 14 }}>
           <div className="form-row">
@@ -71,7 +97,7 @@ export default function AbrirChamado() {
           <Field label="Descreva o problema" required error={erros.descricao} hint="Diga o que aconteceu e onde. Quanto mais detalhes, mais rápido o atendimento."><textarea className="textarea" rows={5} maxLength={2000} value={f.descricao} onChange={set('descricao')} placeholder="Ex.: O computador da recepção não liga desde cedo." /></Field>
           <Field label={`Fotos do problema (opcional, até ${FOTO_MAX_PORTAL})`}><PhotoPicker value={fotos} onChange={setFotos} max={FOTO_MAX_PORTAL} /></Field>
           {busy && fotos.length > 0 && <div className="progress"><div style={{ width: `${Math.max(prog, 3)}%` }} /></div>}
-          <Button type="submit" size="lg" icon={Send} loading={busy} block>{busy && fotos.length ? 'Enviando fotos…' : 'Enviar chamado'}</Button>
+          <div className="submit-fixo"><Button type="submit" size="lg" icon={Send} loading={busy} block>{busy && fotos.length ? 'Enviando fotos…' : `Enviar chamado para ${dep === 'MANUTENCAO' ? 'Manutenção' : 'TI'}`}</Button></div>
         </div>
       </Card>
     </form>

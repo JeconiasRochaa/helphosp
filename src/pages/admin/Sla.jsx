@@ -21,7 +21,7 @@ export default function Sla() {
   async function pdf() {
     try {
       const { jsPDF } = await import('jspdf'); const p = new jsPDF('p', 'mm', 'a4'); let y = 18;
-      if (logos.hospital) { try { p.addImage(logos.hospital, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
+      if (logos.sistema) { try { p.addImage(logos.sistema, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
       p.setFontSize(15); p.text('HelpHosp — Relatório de SLA', 105, y, { align: 'center' }); y += 6;
       p.setFontSize(9); p.text(`${new Date().toLocaleDateString('pt-BR')} · No prazo ${ok} · Próximos ${warn} · Atrasados ${crit}`, 105, y, { align: 'center' }); y += 10;
       p.setFillColor(11, 35, 64); p.rect(10, y - 4, 190, 6, 'F'); p.setTextColor(255);

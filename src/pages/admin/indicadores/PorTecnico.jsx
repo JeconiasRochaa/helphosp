@@ -40,7 +40,7 @@ export default function PorTecnico({ chamados, de, ate }) {
   async function pdf() {
     try {
       const { jsPDF } = await import('jspdf'); const p = new jsPDF('p', 'mm', 'a4'); let y = 18;
-      if (logos.hospital) { try { p.addImage(logos.hospital, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
+      if (logos.sistema) { try { p.addImage(logos.sistema, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
       const alvo = atual ? [atual] : linhas;
       p.setFontSize(15); p.text(atual ? `Indicadores — ${atual.nome}` : 'Indicadores por técnico', 105, y, { align: 'center' }); y += 6;
       p.setFontSize(9); p.text(`Período: ${de.toLocaleDateString('pt-BR')} a ${ate.toLocaleDateString('pt-BR')}`, 105, y, { align: 'center' }); y += 10;

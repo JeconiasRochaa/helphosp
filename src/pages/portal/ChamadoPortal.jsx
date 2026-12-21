@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { ArrowLeft, Check, Lock, MessageSquare, ShieldOff } from 'lucide-react';
+import { Check, Lock, MessageSquare, ShieldOff } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import Comentarios from '@/components/Comentarios';
@@ -30,7 +30,6 @@ export default function ChamadoPortal() {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <Link to="/meus-chamados" className="row muted text-sm" style={{ textDecoration: 'none' }}><ArrowLeft size={14} /> Meus chamados</Link>
       <Card>
         <div className="row-wrap"><div style={{ flex: 1, minWidth: 200 }}><h2 style={{ fontSize: 19 }}>{gest ? 'Solicitação de cadastro — GestHosp' : c.titulo}</h2><p className="muted text-sm mono">{c.protocolo}</p></div><StatusPill status={c.status} /></div>
         <div className="steps">{ETAPAS.map((e, i) => <div key={e} className={'step' + (i <= idx ? ' feito' : '') + (i === idx ? ' atual' : '')}><div className="bola">{i < idx || c.status === 'Concluído' ? <Check size={14} /> : i + 1}</div>{e}</div>)}</div>

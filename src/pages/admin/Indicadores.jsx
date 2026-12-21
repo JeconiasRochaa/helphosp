@@ -52,8 +52,7 @@ export default function Indicadores() {
   async function pdf() {
     try {
       const { jsPDF } = await import('jspdf'); const p = new jsPDF('p', 'mm', 'a4'); let y = 18;
-      if (logos.hospital) { try { p.addImage(logos.hospital, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
-      if (logos.governo) { try { p.addImage(logos.governo, 'PNG', 160, 6, 0, 12); } catch { /* */ } }
+      if (logos.sistema) { try { p.addImage(logos.sistema, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
       p.setFontSize(15); p.text('HelpHosp — Indicadores', 105, y, { align: 'center' }); y += 6;
       p.setFontSize(9); p.text(`Período: ${de.toLocaleDateString('pt-BR')} a ${ate.toLocaleDateString('pt-BR')}`, 105, y, { align: 'center' }); y += 10;
       p.setFontSize(11); p.text(`Total: ${d.total}   Concluídos: ${d.conc} (${d.taxa}%)   Tempo médio: ${d.medio ? fmtDuracao(d.medio) : '—'}`, 12, y); y += 10;
@@ -70,7 +69,7 @@ export default function Indicadores() {
     try {
       const mod = await import('pptxgenjs'); const Pptx = mod.default || mod; const p = new Pptx(); p.layout = 'LAYOUT_WIDE';
       const s1 = p.addSlide(); s1.background = { color: '0B2340' };
-      if (logos.hospital) { try { s1.addImage({ data: logos.hospital, x: 0.5, y: 0.4, h: 0.9 }); } catch { /* */ } }
+      if (logos.sistema) { try { s1.addImage({ data: logos.sistema, x: 0.5, y: 0.4, h: 0.9 }); } catch { /* */ } }
       s1.addText('HelpHosp — Indicadores', { x: 0.5, y: 2.6, w: 12, fontSize: 36, bold: true, color: 'FFFFFF' });
       s1.addText(`${de.toLocaleDateString('pt-BR')} a ${ate.toLocaleDateString('pt-BR')}`, { x: 0.5, y: 3.6, fontSize: 18, color: 'CBD5E1' });
       const s2 = p.addSlide(); s2.addText('Resumo', { x: 0.5, y: 0.4, fontSize: 24, bold: true, color: '0B2340' });

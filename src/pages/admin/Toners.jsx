@@ -30,7 +30,7 @@ export default function Toners() {
   async function pdf() {
     try {
       const { jsPDF } = await import('jspdf'); const p = new jsPDF('p', 'mm', 'a4'); let y = 18;
-      if (logos.hospital) { try { p.addImage(logos.hospital, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
+      if (logos.sistema) { try { p.addImage(logos.sistema, 'PNG', 10, 6, 0, 12); } catch { /* */ } }
       p.setFontSize(15); p.text('HelpHosp — Monitor de Toners', 105, y, { align: 'center' }); y += 6; p.setFontSize(9); p.text(`${new Date().toLocaleDateString('pt-BR')} · ${trocas.length} troca(s) · ${criticos} setor(es) crítico(s)`, 105, y, { align: 'center' }); y += 9;
       p.setFillColor(11, 35, 64); p.rect(10, y - 4, 190, 6, 'F'); p.setTextColor(255); ['Setor', 'Última troca', 'Dias', 'Situação', 'Trocas'].forEach((h, i) => p.text(h, [12, 80, 115, 135, 170][i], y)); p.setTextColor(0); y += 6;
       linhas.forEach((l) => { if (y > 280) { p.addPage(); y = 15; } [l.setor, l.d ? fmtDia(l.d) : 'Nunca', l.dias ?? '—', l.est[0], l.n].forEach((v, i) => p.text(String(v), [12, 80, 115, 135, 170][i], y)); y += 6; });

@@ -10,7 +10,7 @@ import {
  */
 export const MENU = [
   { titulo: 'Principal', itens: [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/admin', end: true },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/admin/dashboard' },
     { id: 'chamados', label: 'Chamados', icon: Ticket, to: '/admin/chamados', badge: 'abertos', children: [
       { label: 'Todos', icon: Layers, to: '/admin/chamados', end: true },
       { label: 'Em aberto', icon: Inbox, to: '/admin/chamados?f=abertos' },

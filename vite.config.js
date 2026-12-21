@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   build: {
     chunkSizeWarningLimit: 900,
+    cssTarget: ['chrome111', 'firefox113', 'safari16.4'],
     rollupOptions: {
       output: {
         manualChunks(id) {

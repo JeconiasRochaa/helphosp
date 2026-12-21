@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { notify } from '@/lib/notify';
 import { toDate } from '@/lib/format';
+import VoltarBtn from '@/components/VoltarBtn';
 import NotificationBell from '@/components/ui/NotificationBell';
 import { useNatal } from '@/pages/admin/tv/EfeitosNatal';
 import { CabecalhoNatal, NatalCtx, useNatalPortal } from '@/components/PortalNatal';
@@ -65,25 +66,28 @@ export default function PortalShell() {
   return (
     <MeusChamadosProvider>
      <NatalCtx.Provider value={natal}>
-      <div className={`portal${natal.ativo ? ' portal--natal' : ''}`}>
+      <div className={`portal${natal.ativo ? ' portal--natal' : ''}${loc.pathname !== '/' ? ' portal--sub' : ''}`}>
+        <div className="portal-navbar">
+          <div className="portal-nav">
+            <Link to="/" className="row" style={{ color: '#fff', textDecoration: 'none', gap: 11 }}>
+              <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
+              <div><strong style={{ fontSize: 18, display: 'block' }}>HelpHosp</strong><span className="text-xs" style={{ opacity: .7 }}>Central de chamados</span></div>
+            </Link>
+            <div className="row">
+              <span className="portal-bell"><NotificationBell /></span>
+              <button className="icon-btn" onClick={alternar} aria-label="Alternar tema">{tema === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
+              <a href="/login" className="link-discreto"><LogIn size={12} />Acesso técnico</a>
+            </div>
+          </div>
+        </div>
         <div className="portal-hero" style={loc.pathname === '/' ? undefined : { paddingBottom: 70 }}>
           {natal.ativo && <CabecalhoNatal />}
           <div className="portal-wrap">
-            <div className="portal-nav">
-              <Link to="/" className="row" style={{ color: '#fff', textDecoration: 'none', gap: 11 }}>
-                <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
-                <div><strong style={{ fontSize: 18, display: 'block' }}>HelpHosp</strong><span className="text-xs" style={{ opacity: .65 }}>Central de chamados</span></div>
-              </Link>
-              <div className="row">
-                <span className="portal-bell"><NotificationBell /></span>
-                <button className="icon-btn" style={{ background: 'rgba(255,255,255,.1)', borderColor: 'rgba(255,255,255,.2)', color: '#fff' }} onClick={alternar} aria-label="Alternar tema">{tema === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
-                <a href="/login" className="link-discreto"><LogIn size={12} />Acesso técnico</a>
-              </div>
-            </div>
+            <div className="portal-nav-spacer" />
             <Hero />
           </div>
         </div>
-        <div className="portal-main"><Outlet /></div>
+        <div className="portal-main">{loc.pathname !== '/' && <VoltarBtn fallback={loc.pathname.split('/').length > 2 ? loc.pathname.replace(/\/[^/]+$/, '') : '/'} />}<Outlet /></div>
       </div>
      </NatalCtx.Provider>
     </MeusChamadosProvider>

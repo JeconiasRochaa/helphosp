@@ -101,8 +101,8 @@ function Logos() {
       await cfg('logos', { [chave]: dataUrl }); audit('config.logo', { chave }); notify.success('Logo atualizada.');
     } catch (e) { console.error(e); notify.error('Não foi possível salvar a logo (use uma imagem menor).'); } finally { setBusy(''); }
   }
-  return (<Card title="Logos (relatórios e painel)" icon={ImageIcon}><div className="cf-grid">
-    {[['hospital', 'Logo do hospital'], ['governo', 'Logo do governo']].map(([k, t]) => (
+  return (<Card title="Logo do sistema (tela inicial e relatórios)" icon={ImageIcon}><div className="cf-grid">
+    {[['sistema', 'Logo do sistema']].map(([k, t]) => (
       <div className="cf-logo" key={k}><strong>{t}</strong><div className="cf-logo-box">{logos[k] ? <img src={logos[k]} alt={t} /> : <span>Nenhuma logo</span>}</div>
         <input type="file" accept="image/*" disabled={busy === k} onChange={(e) => { enviar(k, e.target.files[0]); e.target.value = ''; }} /></div>))}</div></Card>);
 }

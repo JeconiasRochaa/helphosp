@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { collection, getDocs, query, where } from 'firebase/firestore';
-import { Camera, Clock, FastForward, HardHat, History, MessageSquare, MessageCircle, RotateCcw, Trash2, UserCheck } from 'lucide-react';
+import { Camera, Clock, FastForward, HardHat, History, Send, MessageSquare, MessageCircle, RotateCcw, Trash2, UserCheck } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useChamados } from '@/context/ChamadosContext';
 import { useConfig } from '@/context/ConfigContext';
@@ -10,8 +10,8 @@ import Comentarios from '@/components/Comentarios';
 import { Badge, Button, Card, EmptyState, Modal, PageHeader, PhotoGallery, PhotoPicker, PrioridadeBadge, SlaBadge, Spinner, StatusBadge, Tabs } from '@/components/ui';
 import { FOTO_MAX_EQUIPE, PRIORIDADES, STATUS_FLUXO } from '@/lib/constants';
 import SeletorExecutores from '@/components/SeletorExecutores';
-import { anexarFotosEquipe, assumirChamado, avancarStatus, definirExecutante, definirPrioridade, excluirChamado, reabrirChamado } from '@/lib/chamadosApi';
-import { fmtData, fmtDuracao, linkWhatsApp, nomeDepartamento } from '@/lib/format';
+import { anexarFotosEquipe, assumirChamado, avancarStatus, definirExecutante, definirPrioridade, encaminharChamado, excluirChamado, reabrirChamado } from '@/lib/chamadosApi';
+import { normalizarDepartamento, fmtData, fmtDuracao, linkWhatsApp, nomeDepartamento } from '@/lib/format';
 import { slaPrazo, slaRestanteMs } from '@/lib/sla';
 import { notify } from '@/lib/notify';
 
@@ -47,6 +47,12 @@ export default function ChamadoDetalhe() {
     const motivo = await notify.prompt('Informe o motivo da reabertura (fica registrado no histórico).', { titulo: 'Reabrir chamado', variante: 'warning', obrigatorio: false });
     if (motivo === null) return; run(() => reabrirChamado(c, perfil, motivo), 'Chamado reaberto.');
   }
+  const depAtual = normalizarDepartamento(c.departamento); const depOutro = depAtual === 'TI' ? 'MANUTENCAO' : 'TI';
+  async function encaminhar() {
+    const motivo = await notify.prompt(`Este chamado será enviado para ${nomeDepartamento(depOutro)} e sairá da fila de ${nomeDepartamento(depAtual)}. Informe o motivo (opcional).`, { titulo: `Encaminhar para ${nomeDepartamento(depOutro)}`, variante: 'warning', obrigatorio: false });
+    if (motivo === null) return;
+    try { await encaminharChamado(c, depOutro, perfil, motivo); notify.success(`Chamado encaminhado para ${nomeDepartamento(depOutro)}.`); nav('/admin/chamados'); } catch (e) { console.error(e); notify.error('Não foi possível encaminhar.'); }
+  }
   async function excluir() {
     if (!(await notify.confirm('Este chamado, seu histórico e comentários deixarão de ser exibidos. Esta ação não pode ser desfeita.', { titulo: 'Excluir chamado', confirmar: 'Excluir' }))) return;
     try { await excluirChamado(c); notify.success('Chamado excluído.'); nav('/admin/chamados'); } catch { notify.error('Não foi possível excluir.'); }
@@ -55,7 +61,7 @@ export default function ChamadoDetalhe() {
   return (
     <>
       <PageHeader crumbs={[{ label: 'Chamados', to: '/admin/chamados' }, { label: c.protocolo }]} title={c.titulo || 'Sem título'}
-        subtitle={<span className="row-wrap" style={{ gap: 8 }}><span className="mono">{c.protocolo}</span><StatusBadge status={c.status} /><PrioridadeBadge prioridade={c.prioridade} /><span>Aberto em {fmtData(c.data_abertura)}</span></span>} />
+        subtitle={<span className="row-wrap" style={{ gap: 8 }}><span className="mono">{c.protocolo}</span><StatusBadge status={c.status} /><PrioridadeBadge prioridade={c.prioridade} /><span>Aberto em {fmtData(c.data_abertura)}</span>{c.encaminhado_de && <Badge tone="amber">Encaminhado de {nomeDepartamento(c.encaminhado_de)}</Badge>}</span>} />
       <div className="detalhe-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 320px', gap: 18, alignItems: 'start' }}>
         <div className="stack" style={{ gap: 16, minWidth: 0 }}>
           <Card title="Informações">
@@ -96,6 +102,7 @@ export default function ChamadoDetalhe() {
               {zap && <a className="btn btn-outline btn-block" href={zap} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} />Chamar no WhatsApp</a>}
               {!concl && !bloqueado && <label className="field-hint" style={{ display: 'grid', gap: 4 }}>Alterar prioridade
                 <select className="select" value={c.prioridade} onChange={(e) => run(() => definirPrioridade(c, e.target.value, perfil), 'Prioridade atualizada.')}>{PRIORIDADES.map((p) => <option key={p}>{p}</option>)}</select></label>}
+              {!concl && !bloqueado && <Button variant="outline" icon={Send} onClick={encaminhar} block>Encaminhar para {nomeDepartamento(depOutro)}</Button>}
               {perms.podeExcluir && <Button variant="danger" icon={Trash2} onClick={excluir} block>Excluir chamado</Button>}
             </div>
           </Card>

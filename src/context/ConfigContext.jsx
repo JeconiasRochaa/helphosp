@@ -17,7 +17,7 @@ export function ConfigProvider({ children }) {
   const { user } = useAuth();
   const [setores, setSetores] = useState(ordenar(SETORES_PADRAO));
   const [departamentos, setDepartamentos] = useState(['TI', 'MANUTENCAO']);
-  const [logos, setLogos] = useState({ hospital: null, governo: null });
+  const [logos, setLogos] = useState({ sistema: null });
   const [slaDoc, setSlaDoc] = useState(null);
   const [notifDoc, setNotifDoc] = useState(null);
 
@@ -27,7 +27,7 @@ export function ConfigProvider({ children }) {
     const u = [
       on('setores', (d) => Array.isArray(d?.setores) && d.setores.length && setSetores(ordenar(d.setores))),
       on('departamentos_chamados', (d) => Array.isArray(d?.departamentos) && d.departamentos.length && setDepartamentos(d.departamentos)),
-      on('logos', (d) => d && setLogos({ hospital: d.hospital || null, governo: d.governo || null })),
+      on('logos', (d) => d && setLogos({ sistema: d.sistema || d.hospital || null })),
       on('sla', setSlaDoc),
       on('notificacoes', setNotifDoc)
     ];

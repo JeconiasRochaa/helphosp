@@ -5,6 +5,7 @@ import Sidebar, { useBadges } from './Sidebar';
 import CommandPalette from './CommandPalette';
 import UserMenu from './UserMenu';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import VoltarBtn from '@/components/VoltarBtn';
 import NotificationBell from '@/components/ui/NotificationBell';
 import { ChamadosProvider } from '@/context/ChamadosContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -50,7 +51,7 @@ function Shell() {
           <span className="topbar-sep" />
           <UserMenu />
         </header>
-        <main className="content" id="conteudo"><ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary></main>
+        <main className="content" id="conteudo">{loc.pathname.replace(/\/$/, '') !== '/admin' && <VoltarBtn fallback={loc.pathname.split('/').length > 3 ? loc.pathname.replace(/\/[^/]+$/, '') : '/admin'} />}<ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary></main>
       </div>
       <CommandPalette aberto={paleta} onClose={() => setPaleta(false)} />
       {perfil?.primeiro_acesso && null}

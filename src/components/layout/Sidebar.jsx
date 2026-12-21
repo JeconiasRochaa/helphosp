@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, ExternalLink, Monitor, PanelLeftClose, PanelLeftOpen, ShieldPlus, Wrench } from 'lucide-react';
@@ -15,6 +16,8 @@ const pathDe = (to) => to.split('?')[0];
 export default function Sidebar({ recolhido, onToggle, onNavigate, badges }) {
   const { perms } = useAuth();
   const loc = useLocation();
+  const navRef = useRef(null);
+  const { logos } = useConfig();
   const [abertos, setAbertos] = useState(() => { try { return JSON.parse(localStorage.getItem('hh_menu_abertos')) || {}; } catch { return {}; } });
 
   const grupos = useMemo(() => MENU.filter((g) => !g.perm || g.perm(perms)), [perms]);
@@ -40,15 +43,17 @@ export default function Sidebar({ recolhido, onToggle, onNavigate, badges }) {
 
   return (
     <aside className="sidebar" aria-label="Menu principal">
-      <div className="sb-brand">
-        <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
-        <div><strong>HelpHosp</strong><small>Central de chamados</small></div>
-      </div>
+      <NavLink to="/admin" end className="sb-brand" onClick={() => { navRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); onNavigate?.(); }} title="Ir para a tela inicial" aria-label="HelpHosp — tela inicial">
+        {logos?.sistema ? <img className="sb-logo-img" src={logos.sistema} alt="HelpHosp" /> : (<>
+          <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
+          <div><strong>HelpHosp</strong><small>Central de chamados</small></div>
+        </>)}
+      </NavLink>
       <div className={`sb-painel ${perms.isManut ? 'manut' : 'ti'}`} title={`Painel de ${perms.isManut ? 'Manutenção' : 'TI'}`}>
         {perms.isManut ? <Wrench size={15} /> : <Monitor size={15} />}
         <div className="lbl"><small>Painel</small><strong>{perms.isManut ? 'Manutenção' : 'Tecnologia da Informação'}</strong></div>
       </div>
-      <nav className="sb-nav">
+      <nav className="sb-nav" ref={navRef}>
         {grupos.map((g) => (
           <div key={g.titulo}>
             <div className="sb-title">{g.titulo}</div>

@@ -1,3 +1,6 @@
+# v4.3
+- Menu fixo e botões em vidro (glass); botão Voltar pequeno nas telas internas; tela inicial em /admin (Dashboard em /admin/dashboard); clique no nome do sistema volta ao início; Open Graph; deep links (/abrir/ti, /abrir/manutencao, /chamado/:id, atalhos do PWA); formulário de chamado otimizado para celular com seletor TI/Manutenção e aviso de departamento trocado.
+
 # HelpHosp 4 — React
 
 Central de chamados de TI e Manutenção hospitalar, migrada do HTML/JS legado para **React 19 + Vite + Firebase**.

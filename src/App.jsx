@@ -1,5 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+
+/** Deep link /chamado/:id → abre o acompanhamento do chamado (só aparece para o aparelho que o abriu). */
+function ChamadoLink() { const { id } = useParams(); return <Navigate to={`/meus-chamados/${id}`} replace />; }
 import { AuthProvider } from '@/context/AuthContext';
 import { ConfigProvider } from '@/context/ConfigContext';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -21,6 +24,7 @@ const Login = L(() => import('@/pages/auth/Login'));
 const TrocarSenha = L(() => import('@/pages/auth/TrocarSenha'));
 const Setup = L(() => import('@/pages/auth/Setup'));
 // painel
+const Inicio = L(() => import('@/pages/admin/Inicio'));
 const Dashboard = L(() => import('@/pages/admin/Dashboard'));
 const Chamados = L(() => import('@/pages/admin/Chamados'));
 const ChamadoDetalhe = L(() => import('@/pages/admin/ChamadoDetalhe'));
@@ -56,6 +60,8 @@ export default function App() {
                 <Route element={<PortalShell />}>
                   <Route path="/" element={<Home />} />
                   <Route path="/abrir/:dep" element={<AbrirChamado />} />
+                  <Route path="/abrir" element={<Navigate to="/" replace />} />
+                  <Route path="/chamado/:id" element={<ChamadoLink />} />
                   <Route path="/gesthosp" element={<GestHospForm />} />
                   <Route path="/meus-chamados" element={<MeusChamados />} />
                   <Route path="/meus-chamados/:id" element={<ChamadoPortal />} />
@@ -69,7 +75,8 @@ export default function App() {
                 <Route element={<RequireStaff />}>
                   <Route path="/trocar-senha" element={<TrocarSenha />} />
                   <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<Dashboard />} />
+                    <Route index element={<Inicio />} />
+                    <Route path="dashboard" element={<Dashboard />} />
                     <Route path="chamados" element={<Chamados />} />
                     <Route path="chamados/:id" element={<ChamadoDetalhe />} />
                     <Route path="servicos" element={<Servicos />} />

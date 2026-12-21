@@ -101,6 +101,18 @@ export async function assumirChamado(c, perfil) {
 }
 
 /** executores: [{ id, nome }] — vários profissionais podem atender o mesmo chamado. */
+/** Encaminha o chamado para o outro departamento (ex.: aberto em TI mas é Manutenção). Zera técnico/executantes e volta para "A Fazer". */
+export async function encaminharChamado(c, destino, perfil, motivo) {
+  const de = c.departamento;
+  await updateDoc(ref(c.id), {
+    departamento: destino, status: 'A Fazer', tecnico: '', executante: '', executantes: [],
+    encaminhado_de: de, encaminhado_por: perfil.nome, encaminhado_em: nowTs(), data_atualizacao: nowTs(),
+    timeline: arrayUnion(evento('A Fazer', `Encaminhado de ${de} para ${destino} por ${perfil.nome}` + (motivo ? ` — ${motivo}` : '')))
+  });
+  publicarEspelho(c.id, { ...c, departamento: destino, status: 'A Fazer', tecnico: '', data_atualizacao: new Date() });
+  audit('chamado.encaminhar', { protocolo: c.protocolo, de, para: destino, motivo });
+}
+
 export async function definirExecutante(c, executores, perfil) {
   const lista = Array.isArray(executores) ? executores : [{ id: '', nome: String(executores) }];
   const nomes = lista.map((x) => x.nome).join(', ');

@@ -574,3 +574,13 @@ a.sb-brand.active { background: rgba(255,255,255,.05); }
 .sb-logo-img { display:block; max-width:100%; max-height:46px; width:auto; height:auto; object-fit:contain; margin:0 auto; }
 a.sb-brand:has(.sb-logo-img) { justify-content:center; }
 .app-shell.recolhido .sb-logo-img { max-width:40px; max-height:40px; }
+
+a.sb-brand:has(.sb-logo-img) {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf1fb 100%);
+  box-shadow: 0 8px 22px rgba(0,0,0,.28);
+  margin: 2px 14px 2px;
+  padding: 0px 14px;
+  border-radius: 10px;
+  min-height: 2px;
+}
+.sb-logo-img { max-height: 64px; }

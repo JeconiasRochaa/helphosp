@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
-import { LogIn, Moon, ShieldPlus, Snowflake, Sun } from 'lucide-react';
+import { ExternalLink, LogIn, ShieldPlus, Snowflake } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useConfig } from '@/context/ConfigContext';
+import { slaEstado } from '@/lib/sla';
+import { instalado } from '@/lib/pwa';
 import { notify } from '@/lib/notify';
 import { toDate } from '@/lib/format';
 import VoltarBtn from '@/components/VoltarBtn';
@@ -58,7 +60,6 @@ function MeusChamadosProvider({ children }) {
 }
 
 export default function PortalShell() {
-  const { tema, alternar } = useTheme();
   const { isStaff } = useAuth();
   const loc = useLocation();
   const natal = useNatal(CHAVE_NATAL);
@@ -69,14 +70,13 @@ export default function PortalShell() {
       <div className={`portal${natal.ativo ? ' portal--natal' : ''}${loc.pathname !== '/' ? ' portal--sub' : ''}`}>
         <div className="portal-navbar">
           <div className="portal-nav">
-            <Link to="/" className="row" style={{ color: '#fff', textDecoration: 'none', gap: 11 }}>
+            <div className="portal-nav-l"><VoltarNavegador /></div>
+            <Link to="/" className="portal-logo" aria-label="HelpHosp — início">
               <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
-              <div><strong style={{ fontSize: 18, display: 'block' }}>HelpHosp</strong><span className="text-xs" style={{ opacity: .7 }}>Central de chamados</span></div>
             </Link>
-            <div className="row">
-              <span className="portal-bell"><NotificationBell /></span>
-              <button className="icon-btn" onClick={alternar} aria-label="Alternar tema">{tema === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
-              <a href="/login" className="link-discreto"><LogIn size={12} />Acesso técnico</a>
+            <div className="portal-nav-r">
+              <span className="portal-bell"><SinoPortal /></span>
+              <a href="/login" className="link-discreto link-icone" aria-label="Acesso técnico" title="Acesso técnico"><LogIn size={14} /></a>
             </div>
           </div>
         </div>
@@ -92,6 +92,26 @@ export default function PortalShell() {
      </NatalCtx.Provider>
     </MeusChamadosProvider>
   );
+}
+
+/** Sino do portal: bolinha vermelha quando há chamado em aberto (laranja) ou atrasado (vermelha pulsante). */
+function SinoPortal() {
+  const { chamados } = useMeusChamados();
+  const { sla } = useConfig();
+  const abertos = chamados.filter((c) => c.status !== 'Concluído');
+  const alerta = abertos.some((c) => slaEstado(c, sla) === 'critical') ? 'atrasado' : abertos.length ? 'aberto' : null;
+  return <NotificationBell alerta={alerta} />;
+}
+
+/**
+ * Link compartilhado: o chamado abre direto aqui. Dentro de navegadores embutidos (WhatsApp, Instagram…)
+ * ou do app instalado, a barra superior mostra uma setinha opcional para abrir no navegador.
+ */
+function VoltarNavegador() {
+  const embutido = typeof navigator !== 'undefined' && /FBAN|FBAV|Instagram|WhatsApp|Line\/|Messenger|wv\)/i.test(navigator.userAgent);
+  if (!embutido && !instalado()) return null;
+  const abrir = () => { const u = window.location.href; const w = window.open(u, '_blank', 'noopener'); if (!w) window.location.assign(u); };
+  return <button type="button" className="icon-btn" onClick={abrir} aria-label="Abrir no navegador" title="Abrir no navegador"><ExternalLink size={16} /></button>;
 }
 
 function Hero() {

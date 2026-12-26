@@ -47,7 +47,7 @@ function Shell() {
           <span className="spacer" />
           {offline && <span className="badge badge-red"><WifiOff size={12} />Sem conexão</span>}
           <button className="icon-btn" onClick={alternar} aria-label="Alternar tema">{tema === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <NotificationBell />
+          <NotificationBell alerta={badges.atrasados > 0 ? 'atrasado' : badges.abertos > 0 ? 'aberto' : null} />
           <span className="topbar-sep" />
           <UserMenu />
         </header>

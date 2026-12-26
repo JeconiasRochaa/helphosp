@@ -9,7 +9,7 @@ const TOM = { info: 'blue', success: 'green', warning: 'amber', critical: 'red' 
 const ICO = { chamado: TicketPlus, mensagem: MessageSquare, sla: Clock, seguranca: ShieldAlert, sistema: Info };
 
 /** Sino da barra superior: histórico persistente, não lidas, preferências de som/push. */
-export default function NotificationBell() {
+export default function NotificationBell({ alerta = null }) {
   const s = useNotifyState();
   const nav = useNavigate();
   const [aberto, setAberto] = useState(false);
@@ -30,8 +30,9 @@ export default function NotificationBell() {
 
   return (
     <div style={{ position: 'relative' }} ref={ref}>
-      <button className="icon-btn" aria-label={`Notificações${naoLidas ? `, ${naoLidas} não lidas` : ''}`} aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
+      <button className="icon-btn" aria-label={`Notificações${naoLidas ? `, ${naoLidas} não lidas` : ''}${alerta === 'atrasado' ? ', chamado atrasado' : alerta === 'aberto' ? ', chamado em aberto' : ''}`} aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
         {naoLidas ? <BellRing size={18} /> : <Bell size={18} />}{naoLidas > 0 && <span className="pip">{naoLidas > 99 ? '99+' : naoLidas}</span>}
+        {naoLidas === 0 && alerta && <span className={`pip-dot ${alerta}`} title={alerta === 'atrasado' ? 'Chamado atrasado' : 'Chamado em aberto'} />}
       </button>
       {aberto && (
         <div className="notif-panel" role="dialog" aria-label="Central de notificações">

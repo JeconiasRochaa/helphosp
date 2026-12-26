@@ -43,7 +43,7 @@ export default function Sidebar({ recolhido, onToggle, onNavigate, badges }) {
 
   return (
     <aside className="sidebar" aria-label="Menu principal">
-      <NavLink to="/admin" end className="sb-brand" onClick={() => { navRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); onNavigate?.(); }} title="Ir para a tela inicial" aria-label="HelpHosp — tela inicial">
+      <NavLink to="/admin" end className="sb-brand" onClick={() => { setAbertos({}); navRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); onNavigate?.(); }} title="Ir para a tela inicial" aria-label="HelpHosp — tela inicial">
         {logos?.sistema ? <img className="sb-logo-img" src={logos.sistema} alt="HelpHosp" /> : (<>
           <div className="sb-logo"><ShieldPlus size={22} color="#fff" /></div>
           <div><strong>HelpHosp</strong><small>Central de chamados</small></div>

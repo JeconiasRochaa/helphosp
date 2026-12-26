@@ -11,7 +11,7 @@ const ROTULO = { admin: 'Administrador', supervisor: 'Supervisor', tecnico: 'Té
 /** Quem está logado — canto superior direito. */
 export default function UserMenu() {
   const { perfil, perms, logout, setPainel } = useAuth();
-  const { tema, alternar } = useTheme();
+  const { tema, preferencia, setPreferencia } = useTheme();
   const nav = useNavigate();
   const [aberto, setAberto] = useState(false);
   const ref = useRef(null);
@@ -41,7 +41,12 @@ export default function UserMenu() {
                 <button className={perms.dep === 'MANUTENCAO' ? 'on manut' : ''} onClick={() => { setPainel('MANUTENCAO'); setAberto(false); }}><Wrench size={13} /> Manutenção</button>
               </div></div>)}
           <button className="um-item" onClick={() => { setAberto(false); nav('/admin/config'); }}><Settings size={16} /> Minha conta</button>
-          <button className="um-item" onClick={alternar}>{tema === 'dark' ? <Sun size={16} /> : <Moon size={16} />} Tema {tema === 'dark' ? 'claro' : 'escuro'}</button>
+          <div className="um-sec"><span>Tema</span>
+            <div className="um-seg">
+              <button className={preferencia === 'auto' ? 'on' : ''} onClick={(e) => setPreferencia('auto', e)} title="Acompanha o aparelho"><Monitor size={13} /> Auto</button>
+              <button className={preferencia === 'light' ? 'on' : ''} onClick={(e) => setPreferencia('light', e)}><Sun size={13} /> Claro</button>
+              <button className={preferencia === 'dark' ? 'on' : ''} onClick={(e) => setPreferencia('dark', e)}><Moon size={13} /> Escuro</button>
+            </div></div>
           <InstallButton variante="menu" onDone={() => setAberto(false)} />
           <div className="um-sep" />
           <button className="um-item danger" onClick={() => logout()}><LogOut size={16} /> Sair</button>
